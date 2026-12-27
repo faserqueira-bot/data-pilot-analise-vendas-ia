@@ -1,3 +1,4 @@
+import unicodedata
 from pathlib import Path
 
 import pandas as pd
@@ -11,10 +12,35 @@ def carregar_dados() -> pd.DataFrame:
     return df
 
 
+def _normalizar_texto(valor: str) -> str:
+    texto = unicodedata.normalize("NFKD", valor)
+    texto = "".join(c for c in texto if not unicodedata.combining(c))
+    return texto.strip().lower()
+
+
+def normalizar_categoria(df: pd.DataFrame, categoria: str | None = None) -> str | None:
+    """Aceita variações do modelo e trata categoria inválida como todas.
+
+    O modelo gratuito às vezes envia valores como "total", "todas" ou
+    "geral" no parâmetro categoria. Filtrar por esses textos zerava a
+    métrica; aqui eles significam ausência de filtro.
+    """
+    if not categoria:
+        return None
+    alvo = _normalizar_texto(str(categoria))
+    if alvo in {"todas", "todos", "total", "geral", "nenhuma", "null", "none"}:
+        return None
+    for conhecida in sorted(df["categoria"].dropna().unique().tolist()):
+        if _normalizar_texto(str(conhecida)) == alvo:
+            return str(conhecida)
+    return None
+
+
 def pedidos_concluidos(df: pd.DataFrame, categoria: str | None = None) -> pd.DataFrame:
     dados = df[df["status"] == "concluido"].copy()
-    if categoria and categoria != "Todas":
-        dados = dados[dados["categoria"] == categoria]
+    categoria_normalizada = normalizar_categoria(df, categoria)
+    if categoria_normalizada:
+        dados = dados[dados["categoria"] == categoria_normalizada]
     return dados
 
 

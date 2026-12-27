@@ -6,6 +6,7 @@ import requests
 from dotenv import load_dotenv
 
 from src.metricas import (
+    normalizar_categoria,
     receita_media_por_cliente,
     receita_por_categoria,
     receita_por_mes,
@@ -59,7 +60,7 @@ FERRAMENTAS = [
 
 
 def executar_ferramenta(df: pd.DataFrame, nome: str, argumentos: dict):
-    categoria = argumentos.get("categoria")
+    categoria = normalizar_categoria(df, argumentos.get("categoria"))
     if nome == "receita_total":
         return {"receita_total": round(receita_total(df, categoria), 2), "categoria": categoria or "Todas"}
     if nome == "total_pedidos":
@@ -105,7 +106,9 @@ def responder_pergunta(df: pd.DataFrame, pergunta: str) -> str:
             "content": (
                 "Você é o Data Pilot, um assistente de análise de vendas. "
                 "Use as ferramentas para obter números; nunca invente valores. "
-                "Responda em português, de forma curta e clara, citando a métrica calculada."
+                "Quando a pergunta não citar uma categoria, envie categoria=null. "
+                "Responda em português, de forma curta e clara, citando exatamente "
+                "o valor devolvido pela ferramenta, formatado em reais quando for dinheiro."
             ),
         },
         {"role": "user", "content": pergunta},
