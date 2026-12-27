@@ -128,6 +128,8 @@ data-pilot/
 ├── .gitignore
 ├── README.md
 ├── assets/
+│   ├── painel.png
+│   └── chat.png
 ├── data/
 │   ├── sales.csv
 │   └── sales_tratado.csv
@@ -141,7 +143,15 @@ data-pilot/
 
 ## Evidências de funcionamento
 
-Prints do painel e de uma conversa respondida serão adicionados à pasta `assets/` após a execução local e referenciados nesta seção.
+Aplicação publicada: [datapilot-vendas-ia.streamlit.app](https://datapilot-vendas-ia.streamlit.app/)
+
+Painel de vendas:
+
+![Painel de vendas do Data Pilot](assets/painel.png)
+
+Conversa com os dados:
+
+![Conversa com os dados no Data Pilot](assets/chat.png)
 
 ## Observações
 
